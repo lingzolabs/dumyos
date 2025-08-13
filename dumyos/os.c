@@ -11,6 +11,8 @@ volatile int32_t next_task = -1;
 
 volatile int32_t prio_head[OS_MAX_PRIO];
 volatile uint32_t ready_bitmap = 0;
+// use for idle task
+static uint32_t idle_stack[32];
 
 static inline void set_ready(int prio, int tid) {
   tasks[tid].next = prio_head[prio];
@@ -111,7 +113,6 @@ static void IdleTask(void *param) {
 }
 
 void OS_SetIdelTask() {
-  static uint32_t idle_stack[32];
   int32_t tid = 0;
   tasks[tid].stack_base = idle_stack;
   tasks[tid].stack_size = sizeof(idle_stack) / sizeof(uint32_t);
@@ -129,6 +130,8 @@ void OS_Start(void) {
   OS_SetIdelTask();
   current_task = -1;
   SCB->SCR |= SCB_SCR_SLEEPDEEP_Msk;
+  while (1) { // can't be here
+  }
 }
 
 void OS_Yield(void) {
